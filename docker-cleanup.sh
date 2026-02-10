@@ -1,25 +1,39 @@
 #!/bin/bash
 
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-NC='\033[0m'
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+setup_colors() {
+    if [ -t 1 ] && command -v tput >/dev/null 2>&1; then
+        ncolors=$(tput colors 2>/dev/null)
+        if [ -n "$ncolors" ] && [ "$ncolors" -ge 8 ]; then
+            RED='\033[0;31m'
+            GREEN='\033[0;32m'
+            YELLOW='\033[1;33m'
+            BLUE='\033[0;34m'
+            NC='\033[0m'
+            return
+        fi
+    fi
+
+    RED=''
+    GREEN=''
+    YELLOW=''
+    BLUE=''
+    NC=''
+}
+
 select_language() {
-    echo "Select language"
+    clear
+    echo "Select language / Выберите язык:"
     echo "1) English"
     echo "2) Русский"
-    echo -n "Choice: "
+    echo -n "Choice / Выбор: "
     read lang_choice
     case $lang_choice in
         1) source "$SCRIPT_DIR/lang-en.sh" ;;
         2) source "$SCRIPT_DIR/lang-ru.sh" ;;
         *) source "$SCRIPT_DIR/lang-ru.sh" ;;
     esac
-    clear
 }
 
 confirm() {
@@ -41,6 +55,7 @@ confirm_dangerous() {
 }
 
 show_menu() {
+    echo ""
     echo -e "${GREEN}$MENU_TITLE${NC}"
     echo "1) $MENU_1"
     echo "2) $MENU_2"
@@ -58,10 +73,12 @@ show_menu() {
     echo -e "${RED}11) $MENU_11${NC}"
     echo ""
     echo "0) $MENU_0"
+    echo ""
     echo -n "$MENU_PROMPT"
 }
 
 show_images() {
+    echo ""
     echo -e "${GREEN}$IMAGES_TITLE${NC}"
     docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}\t{{.CreatedAt}}" | head -30
     echo ""
@@ -73,31 +90,18 @@ show_images() {
 }
 
 show_volumes() {
+    echo ""
     echo -e "${GREEN}$VOLUMES_TITLE${NC}"
     echo ""
-
     #docker volume ls
     #echo ""
     echo -e "${BLUE}$VOLUMES_DETAILS${NC}"
 
-    printf "%-50s %-10s %-10s\n" "VOLUME NAME" "SIZE" "LINKS"
-    echo "--------------------------------------------------------------------------------"
-
-    # Парсим вывод docker system df -v
-    docker system df -v | awk '
-        /^Local Volumes space usage:/ { flag=1; next }
-        /^Build cache usage:/ { flag=0 }
-        flag && NF>=3 && !/^VOLUME NAME/ {
-            # Первые 50 символов имени
-            vol = substr($1, 1, 50)
-            links = $2
-            size = $3
-            printf "%-50s %-10s %-10s\n", vol, size, links
-        }
-    ' | head -30
+    docker system df -v | sed -n '/^Local Volumes space usage:/,/^Build cache usage:/p' | head -n -1
 }
 
 show_containers() {
+    echo ""
     echo -e "${GREEN}$CONTAINERS_TITLE${NC}"
     docker ps -a --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Size}}" | head -30
     echo ""
@@ -108,11 +112,13 @@ show_containers() {
 }
 
 show_disk_usage() {
+    echo ""
     echo -e "${GREEN}$DISK_TITLE${NC}"
     docker system df
 }
 
 remove_old_images() {
+    echo ""
     echo -n "$OLD_IMAGES_PROMPT"
     read days
     if [[ ! "$days" =~ ^[0-9]+$ ]]; then
@@ -131,8 +137,8 @@ remove_old_images() {
 }
 
 remove_unused_images() {
-    echo -e "${YELLOW}$UNUSED_IMAGES_TITLE${NC}"
     echo ""
+    echo -e "${YELLOW}$UNUSED_IMAGES_TITLE${NC}"
     docker system df
     echo ""
     echo -e "${BLUE}$EXAMPLES_IMAGES_LABEL${NC}"
@@ -153,6 +159,7 @@ remove_unused_images() {
 }
 
 remove_unused_volumes() {
+    echo ""
     echo -e "${YELLOW}$UNUSED_VOLUMES_TITLE${NC}"
     unused=$(docker volume ls -qf dangling=true | wc -l)
     if [ "$unused" -eq 0 ]; then
@@ -171,6 +178,7 @@ remove_unused_volumes() {
 }
 
 remove_stopped_containers() {
+    echo ""
     echo -e "${YELLOW}$STOPPED_CONTAINERS_TITLE${NC}"
     stopped=$(docker ps -a -f status=exited -q | wc -l)
     if [ "$stopped" -eq 0 ]; then
@@ -189,6 +197,7 @@ remove_stopped_containers() {
 }
 
 clean_build_cache() {
+    echo ""
     echo -e "${YELLOW}$BUILD_CACHE_TITLE${NC}"
     docker builder df
     echo ""
@@ -201,6 +210,7 @@ clean_build_cache() {
 }
 
 prune_all() {
+    echo ""
     echo -e "${YELLOW}$PRUNE_ALL_TITLE${NC}"
     docker system df
     echo ""
@@ -214,6 +224,7 @@ prune_all() {
 }
 
 dangerous_cleanup() {
+    echo ""
     echo -e "${RED}$DANGEROUS_WARNING${NC}"
     echo ""
     echo "$DANGEROUS_WILL_DELETE"
@@ -237,6 +248,7 @@ dangerous_cleanup() {
     fi
 }
 
+setup_colors
 select_language
 
 while true; do
