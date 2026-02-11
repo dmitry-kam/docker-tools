@@ -49,6 +49,8 @@ UNUSED_VOLUMES_TITLE="Volumes без ссылок (неиспользуемые)
 UNUSED_VOLUMES_NONE="Неиспользуемых volumes нет"
 UNUSED_VOLUMES_FOUND="Найдено неиспользуемых: "
 UNUSED_VOLUMES_CONFIRM="Удалить все неиспользуемые volumes?"
+UNUSED_VOLUMES_LINKS="Тома без ссылок могут быть привязаны к остановленным контейнерам. В таком случае они не будут удалены."
+UNUSED_VOLUMES_NOT_DELETED_MESSAGE="Никакие тома не были удалены — они привязаны к остановленным контейнерам."
 
 STOPPED_CONTAINERS_TITLE="Остановленные контейнеры:"
 STOPPED_CONTAINERS_NONE="Остановленных контейнеров нет"

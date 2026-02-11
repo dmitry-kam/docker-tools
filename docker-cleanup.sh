@@ -166,12 +166,23 @@ remove_unused_volumes() {
         echo -e "${GREEN}$UNUSED_VOLUMES_NONE${NC}"
         return
     fi
+
+    echo ""
+    echo -e "${BLUE}$UNUSED_VOLUMES_LINKS${NC}"
+
     docker volume ls -f dangling=true
     echo ""
     echo -e "${BLUE}$UNUSED_VOLUMES_FOUND$unused${NC}"
+
     if confirm "$UNUSED_VOLUMES_CONFIRM"; then
-        docker volume prune -f
-        echo -e "${GREEN}$DONE${NC}"
+        result=$(docker volume prune -f 2>&1)
+        echo "$result"
+
+        if echo "$result" | grep -q "Total reclaimed space: 0B"; then
+            echo -e "${YELLOW}$UNUSED_VOLUMES_NOT_DELETED_MESSAGE${NC}"
+        else
+            echo -e "${GREEN}$DONE${NC}"
+        fi
     else
         echo "$CANCELLED"
     fi

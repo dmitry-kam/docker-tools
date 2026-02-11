@@ -49,6 +49,8 @@ UNUSED_VOLUMES_TITLE="Unused volumes (dangling):"
 UNUSED_VOLUMES_NONE="No unused volumes"
 UNUSED_VOLUMES_FOUND="Found unused: "
 UNUSED_VOLUMES_CONFIRM="Remove all unused volumes?"
+UNUSED_VOLUMES_LINKS="Unlinked volumes can be attached to stopped containers. In this case, they will not be deleted."
+UNUSED_VOLUMES_NOT_DELETED_MESSAGE="Volumes are not deleted - they're attached to stopped containers."
 
 STOPPED_CONTAINERS_TITLE="Stopped containers:"
 STOPPED_CONTAINERS_NONE="No stopped containers"
